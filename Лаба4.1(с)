@@ -1,0 +1,147 @@
+import java.util.Locale;
+import java.util.Scanner;
+
+public class TaskC {
+
+    // Тестовые данные на случай, когда в компиляторе нет поля ввода.
+    // Режим сортировки: false — по id, true — по средней температуре
+    static final String FALLBACK_PACKET = "3744@6646@63-4@461@127";
+    static final boolean FALLBACK_SORT_BY_TEMP = false;
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+
+        String packet = readLineSafe(in);
+        boolean byTemp = false;
+
+        if (packet != null && !packet.trim().isEmpty()) {
+            // Ввод есть — работаем как обычно
+            packet = packet.trim();
+            String choice = readLineSafe(in);
+            byTemp = choice != null && choice.trim().equals("2");
+        } else {
+            // Ввода нет — берём тестовый пакет и не падаем
+            System.out.println("(stdin пуст — использую тестовые данные)");
+            packet = FALLBACK_PACKET;
+            byTemp = FALLBACK_SORT_BY_TEMP;
+        }
+
+        if (packet.length() > 512) {
+            System.out.println("Ошибка: строка длиннее 512 символов");
+            return;
+        }
+
+        String[] readings = packet.split("@");
+
+        // id датчика — двузначный, уникальных датчиков не больше 100
+        String[] ids = new String[100];
+        int[] sums = new int[100];
+        int[] counts = new int[100];
+        int sensorCount = 0;
+
+        for (String reading : readings) {
+            if (reading.isEmpty()) {
+                continue;
+            }
+            if (reading.length() < 3 || !isDigits(reading.substring(0, 2))) {
+                System.out.println("Пропущено некорректное показание: " + reading);
+                continue;
+            }
+            String id = reading.substring(0, 2);
+            int temp;
+            try {
+                temp = Integer.parseInt(reading.substring(2));
+            } catch (NumberFormatException e) {
+                System.out.println("Пропущено некорректное показание: " + reading);
+                continue;
+            }
+            if (temp < -50 || temp > 50) {
+                System.out.println("Пропущено показание вне диапазона -50..50: " + reading);
+                continue;
+            }
+            int pos = indexOf(ids, sensorCount, id);
+            if (pos == -1) {
+                ids[sensorCount] = id;
+                sums[sensorCount] = temp;
+                counts[sensorCount] = 1;
+                sensorCount++;
+            } else {
+                sums[pos] += temp;
+                counts[pos]++;
+            }
+        }
+
+        if (sensorCount == 0) {
+            System.out.println("Нет корректных показаний");
+            return;
+        }
+
+        // Средняя температура — отдельный метод расчёта
+        double[] averages = new double[sensorCount];
+        for (int i = 0; i < sensorCount; i++) {
+            averages[i] = average(sums[i], counts[i]);
+        }
+
+        // Сортируем только заполненную часть массива — до sensorCount
+        sortBy(ids, averages, sensorCount, byTemp);
+
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < sensorCount; i++) {
+            out.append(String.format(Locale.US, "%s %.1f%n", ids[i], averages[i]));
+        }
+        System.out.print(out);
+    }
+
+    // Безопасное чтение строки: если ввод закончился — вернёт null, а не уронит программу
+    static String readLineSafe(Scanner in) {
+        try {
+            return in.nextLine();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static double average(int sum, int count) {
+        return (double) sum / count;
+    }
+
+    static int indexOf(String[] ids, int size, String id) {
+        for (int i = 0; i < size; i++) {
+            if (ids[i].equals(id)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    static boolean isDigits(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (!Character.isDigit(s.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Сортировка выбором по параллельным массивам — без коллекций.
+    // size — фактическое число датчиков, за его пределами в массиве мусор, туда не смотрим
+    static void sortBy(String[] ids, double[] averages, int size, boolean byTemp) {
+        for (int i = 0; i < size - 1; i++) {
+            int min = i;
+            for (int j = i + 1; j < size; j++) {
+                boolean less = byTemp
+                        ? averages[j] < averages[min]
+                        : ids[j].compareTo(ids[min]) < 0;
+                if (less) {
+                    min = j;
+                }
+            }
+            String tmpId = ids[i];
+            ids[i] = ids[min];
+            ids[min] = tmpId;
+            double tmpAvg = averages[i];
+            averages[i] = averages[min];
+            averages[min] = tmpAvg;
+        }
+    }
+}

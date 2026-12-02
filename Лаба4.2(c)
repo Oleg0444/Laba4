@@ -1,0 +1,30 @@
+import java.util.Scanner;
+
+public class RegTaskC {
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println("Введите строку:");
+        String line = readLineSafe(in);
+
+        if (line == null || line.isEmpty()) {
+            System.out.println("Ошибка: не получена строка");
+            return;
+        }
+
+        // Любой символ, повторённый 3 и более раз, заменяется одним таким же символом
+        String regex = "(.)\\1{2,}";
+        String result = line.replaceAll(regex, "$1");
+
+        System.out.println("Результат:");
+        System.out.println(result);
+    }
+
+    static String readLineSafe(Scanner in) {
+        try {
+            return in.nextLine();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}

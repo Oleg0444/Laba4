@@ -1,0 +1,28 @@
+import java.util.Scanner;
+
+public class RegTaskB {
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println("Введите адрес IPv6 (полная, несокращённая форма):");
+        String ip = readLineSafe(in);
+
+        if (ip == null || ip.isEmpty()) {
+            System.out.println("Ошибка: не получен адрес для проверки");
+            return;
+        }
+
+        // Полная форма: 8 групп ровно по 4 шестнадцатеричные цифры через двоеточие
+        String regex = "^[0-9A-Fa-f]{4}(:[0-9A-Fa-f]{4}){7}$";
+        boolean valid = ip.matches(regex);
+        System.out.println(valid ? "Адрес корректен" : "Адрес некорректен");
+    }
+
+    static String readLineSafe(Scanner in) {
+        try {
+            return in.nextLine();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}

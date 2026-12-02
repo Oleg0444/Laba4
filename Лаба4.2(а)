@@ -1,0 +1,28 @@
+import java.util.Scanner;
+
+public class RegTaskA {
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println("Введите адрес электронной почты:");
+        String email = readLineSafe(in);
+
+        if (email == null || email.isEmpty()) {
+            System.out.println("Ошибка: не получен адрес для проверки");
+            return;
+        }
+
+        // пользователь@доменное_имя.домен
+        String regex = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$";
+        boolean valid = email.matches(regex);
+        System.out.println(valid ? "Адрес корректен" : "Адрес некорректен");
+    }
+
+    static String readLineSafe(Scanner in) {
+        try {
+            return in.nextLine();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}

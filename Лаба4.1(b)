@@ -1,0 +1,33 @@
+import java.util.Locale;
+import java.util.Scanner;
+
+public class TaskB {
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println("Введите строку:");
+        String text = in.nextLine();
+        System.out.printf(Locale.US, "%.2f%n", shannonEntropy(text));
+    }
+
+    // Алгоритм расчёта вынесен в отдельный метод
+    static double shannonEntropy(String text) {
+        if (text.isEmpty()) {
+            return 0.0; // граничный случай: пустая строка
+        }
+        // Счётчики по кодам символов — обычный массив, без коллекций
+        int[] counts = new int[Character.MAX_VALUE + 1];
+        for (int i = 0; i < text.length(); i++) {
+            counts[text.charAt(i)]++;
+        }
+
+        double entropy = 0.0;
+        for (int c : counts) {
+            if (c > 0) {
+                double p = (double) c / text.length();
+                entropy -= p * (Math.log(p) / Math.log(2));
+            }
+        }
+        return entropy;
+    }
+}
